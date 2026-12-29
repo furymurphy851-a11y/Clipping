@@ -24,7 +24,7 @@ export function ReframeModal({ clip, onClose, onSaveAndRender }: ReframeModalPro
   const [cropX, setCropX] = useState(clip.crop_keyframes?.[0]?.x ?? 0.5);
   const [dragging, setDragging] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [resolution, setResolution] = useState<"480p" | "720p" | "1080p">("720p");
+  const [resolution, setResolution] = useState<"480p" | "720p" | "1080p">("1080p");
   const [currentTime, setCurrentTime] = useState(0);
   const [previewCaptions, setPreviewCaptions] = useState(true);
   const [showWordEditor, setShowWordEditor] = useState(false);

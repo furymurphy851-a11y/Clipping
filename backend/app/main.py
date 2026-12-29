@@ -197,18 +197,22 @@ def register_user(payload: dict, response: Response) -> dict:
 
 @app.post("/api/auth/login")
 def login_user(payload: dict, response: Response) -> dict:
-    identifier = str(payload.get("identifier", "")).strip()
+    identifier = str(payload.get("identifier") or payload.get("email") or "").strip().lower()
     password = str(payload.get("password", ""))
     if not identifier or not password:
         raise HTTPException(status_code=400, detail="Email/username and password are required.")
 
     with get_conn() as conn:
         row = conn.execute(
-            "SELECT id, email, username, password_hash FROM users WHERE LOWER(email) = LOWER(?) OR LOWER(username) = LOWER(?)",
+            "SELECT id, email, username, password_hash FROM users WHERE LOWER(email) = ? OR LOWER(username) = ?",
             (identifier, identifier),
         ).fetchone()
 
-    if not row or not verify_password(password, row["password_hash"]):
+    if not row:
+        print(f"[AUTH] login failed: user not found for identifier={identifier!r}", flush=True)
+        raise HTTPException(status_code=401, detail="Invalid email/username or password.")
+    if not verify_password(password, row["password_hash"]):
+        print(f"[AUTH] login failed: password hash mismatch for user_id={row['id']}", flush=True)
         raise HTTPException(status_code=401, detail="Invalid email/username or password.")
 
     token = create_access_token(row["id"])
@@ -727,7 +731,9 @@ def update_clip_captions(clip_id: str, payload: dict) -> dict:
 
     style_id = str(payload.get("preset") or payload.get("style_id") or "brown_bold")
     placement = str(payload.get("placement", "bottom"))
-    resolution = str(payload.get("resolution", "720p"))
+    resolution = str(payload.get("resolution") or "1080p").strip() or "1080p"
+    if resolution not in ("480p", "720p", "1080p"):
+        resolution = "1080p"
     caption_scale = float(payload.get("caption_scale", 1.0))
     trim_dead_air = bool(payload.get("trim_dead_air", False))
     dynamic_zoom = bool(payload.get("dynamic_zoom", False))
@@ -762,7 +768,7 @@ def update_clip_captions(clip_id: str, payload: dict) -> dict:
         "16:9": {"480p": (854, 480), "720p": (1280, 720), "1080p": (1920, 1080)},
     }
     ratio_key = requested_ratio if requested_ratio in res_map else (clip["aspect_ratio"] if clip["aspect_ratio"] in res_map else "9:16")
-    width, height = res_map[ratio_key].get(resolution, res_map[ratio_key]["720p"])
+    width, height = res_map[ratio_key].get(resolution, res_map[ratio_key]["1080p"])
 
     ass_path = EXPORTS_DIR / f"{clip_id}.ass"
     srt_path = EXPORTS_DIR / f"{clip_id}.srt"

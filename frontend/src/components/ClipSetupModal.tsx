@@ -57,7 +57,7 @@ export function ClipSetupModal({
   onCancel,
   onConfirmExtract,
 }: ClipSetupModalProps) {
-  const totalDuration = Math.max(10, Math.round(source.duration_sec || 600));
+  const totalDuration = Math.max(10, Math.round(source.duration_sec || 7200));
 
   const [startSec, setStartSec] = useState(0);
   const [endSec, setEndSec] = useState(totalDuration);

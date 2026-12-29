@@ -29,7 +29,7 @@ def resolve_cookies_file() -> tuple[Path | None, str]:
     if _ACTIVE_COOKIES_PATH and _ACTIVE_COOKIES_PATH.exists():
         return _ACTIVE_COOKIES_PATH, f"loaded: {_ACTIVE_COOKIES_PATH}"
 
-    raw = os.getenv("YTDLP_COOKIES_FILE", "").strip()
+    raw = (os.getenv("YT_COOKIES_FILE") or os.getenv("YTDLP_COOKIES_FILE") or "").strip()
     if raw:
         p = Path(raw)
         if not p.is_absolute():
@@ -103,7 +103,7 @@ def get_runtime_diagnostics() -> dict[str, Any]:
         "exists": cookie_path is not None and cookie_path.exists(),
         "line_count": line_count,
         "cookies_file": cookies_status,
-        "cookies_from_browser": os.getenv("YTDLP_COOKIES_FROM_BROWSER", "").strip() or "not set",
+        "cookies_from_browser": (os.getenv("YT_COOKIES_FROM_BROWSER") or os.getenv("YTDLP_COOKIES_FROM_BROWSER") or "").strip() or "not set",
         "last_error_raw": _LAST_ERROR_RAW[-400:] if _LAST_ERROR_RAW else None,
     }
 
@@ -191,7 +191,7 @@ def _cookie_args() -> list[str]:
     cookies_path, _ = resolve_cookies_file()
     if cookies_path is not None:
         return ["--cookies", str(cookies_path)]
-    cookies_browser = os.getenv("YTDLP_COOKIES_FROM_BROWSER", "").strip()
+    cookies_browser = (os.getenv("YT_COOKIES_FROM_BROWSER") or os.getenv("YTDLP_COOKIES_FROM_BROWSER") or "").strip()
     if cookies_browser:
         return ["--cookies-from-browser", cookies_browser]
     return []
