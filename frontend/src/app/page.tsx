@@ -76,19 +76,7 @@ export default function HomePage() {
   useEffect(() => {
     refresh();
     const timer = setInterval(refresh, 4000);
-    if (!authChecked) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#090A0D] text-xs text-[#94A3B8]">
-        Loading ClipForge...
-      </div>
-    );
-  }
-
-  if (!user) {
-    return <AuthScreen onAuthenticated={(u) => setUser(u)} />;
-  }
-
-  return () => clearInterval(timer);
+    return () => clearInterval(timer);
   }, [refresh]);
 
   const activeJobsCount = jobs.filter((j) => j.status === "running" || j.status === "queued").length;
@@ -210,6 +198,18 @@ export default function HomePage() {
       ]);
       setActiveTab("queue");
     }
+  }
+
+  if (!authChecked) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#090A0D] text-xs text-[#94A3B8]">
+        Loading ClipForge...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <AuthScreen onAuthenticated={(u) => setUser(u)} />;
   }
 
   if (!authChecked) {
