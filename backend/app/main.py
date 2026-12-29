@@ -294,17 +294,26 @@ def inspect_source(payload: SourceInspectRequest) -> dict:
     except Exception:
         pass
 
-    # Lightweight oEmbed fallback
+    # Lightweight oEmbed fallback (+ fetch real duration from watch page lengthSeconds)
     try:
-        with httpx.Client(timeout=10.0) as client:
+        with httpx.Client(timeout=10.0, follow_redirects=True) as client:
             resp = client.get("https://www.youtube.com/oembed", params={"url": url, "format": "json"})
             if resp.status_code == 200:
                 data = resp.json()
+                real_duration = 7200.0
+                try:
+                    import re as _re
+                    page_resp = client.get(url, headers={"User-Agent": "Mozilla/5.0"})
+                    m = _re.search(r'"lengthSeconds":"(\d+)"', page_resp.text)
+                    if m:
+                        real_duration = float(m.group(1))
+                except Exception:
+                    pass
                 return {
                     "url": url,
                     "youtube_id": yt_id,
                     "title": data.get("title") or "YouTube Video",
-                    "duration_sec": 600.0,
+                    "duration_sec": real_duration,
                     "thumbnail_url": data.get("thumbnail_url") or (
                         f"https://i.ytimg.com/vi/{yt_id}/hqdefault.jpg" if yt_id else None
                     ),
