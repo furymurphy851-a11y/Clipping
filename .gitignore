@@ -1,0 +1,15 @@
+# Secrets & cookies
+.env
+backend/.env
+cookies.txt
+backend/cookies.txt
+*_cookies.txt
+*.cookies
+
+# Build & caches
+backend/.venv/
+backend/data/
+frontend/node_modules/
+frontend/.next/
+__pycache__/
+*.pyc
