@@ -71,8 +71,9 @@ export function ClipSetupModal({
   // Optional modules strictly OFF by default
   const [captions, setCaptions] = useState<CaptionSettings>({
     enabled: false,
-    preset: "bold",
+    preset: "brown_bold",
     placement: "bottom",
+    scale: 1.0,
     hookTitle: false,
     exportSrt: false,
   });
