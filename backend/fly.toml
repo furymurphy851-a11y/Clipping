@@ -1,9 +1,9 @@
-# fly.toml app configuration file generated for clipping-kyfxjw on 2026-12-29T12:22:57Z
+# fly.toml app configuration file generated for clipping-vqowkw on 2026-12-29T23:37:05Z
 #
 # See https://docs.fly.io/reference/configuration for information about how to use this file.
 #
 
-app = 'clipping-kyfxjw'
+app = 'clipping-vqowkw'
 primary_region = 'iad'
 
 [build]
