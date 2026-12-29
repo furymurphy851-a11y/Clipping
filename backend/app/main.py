@@ -300,13 +300,32 @@ def inspect_source(payload: SourceInspectRequest) -> dict:
             resp = client.get("https://www.youtube.com/oembed", params={"url": url, "format": "json"})
             if resp.status_code == 200:
                 data = resp.json()
-                real_duration = 7200.0
+                real_duration = 0.0
                 try:
                     import re as _re
-                    page_resp = client.get(url, headers={"User-Agent": "Mozilla/5.0"})
-                    m = _re.search(r'"lengthSeconds":"(\d+)"', page_resp.text)
+                    page_resp = client.get(
+                        url,
+                        headers={
+                            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
+                            "Accept-Language": "en-US,en;q=0.9",
+                        },
+                        cookies={"CONSENT": "YES+cb"},
+                    )
+                    html = page_resp.text
+                    m = _re.search(r'"lengthSeconds"\s*:\s*"(\d+)"', html)
                     if m:
                         real_duration = float(m.group(1))
+                    else:
+                        m_ms = _re.search(r'"approxDurationMs"\s*:\s*"(\d+)"', html)
+                        if m_ms:
+                            real_duration = round(float(m_ms.group(1)) / 1000.0, 2)
+                        else:
+                            m_iso = _re.search(r'itemprop="duration"\s+content="PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?"', html)
+                            if m_iso:
+                                hrs = int(m_iso.group(1) or 0)
+                                mins = int(m_iso.group(2) or 0)
+                                secs = int(m_iso.group(3) or 0)
+                                real_duration = float(hrs * 3600 + mins * 60 + secs)
                 except Exception:
                     pass
                 return {
