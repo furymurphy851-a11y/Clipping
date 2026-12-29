@@ -1,4 +1,4 @@
-# fly.toml app configuration file generated for clipping-vqowkw on 2026-12-29T23:37:05Z
+# fly.toml app configuration file generated for clipping-vqowkw on 2026-12-29T23:49:40Z
 #
 # See https://docs.fly.io/reference/configuration for information about how to use this file.
 #
@@ -7,6 +7,7 @@ app = 'clipping-vqowkw'
 primary_region = 'iad'
 
 [build]
+
 [http_service]
   internal_port = 8080
   force_https = true
