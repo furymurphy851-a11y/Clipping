@@ -61,6 +61,7 @@ export function ClipSetupModal({
   const totalDuration = hasKnownDuration ? Math.max(10, Math.round(source.duration_sec)) : 0;
 
   const [startSec, setStartSec] = useState(0);
+  const [startInput, setStartInput] = useState("00:00");
   const [endSec, setEndSec] = useState(hasKnownDuration ? totalDuration : 0);
   const [endInput, setEndInput] = useState(hasKnownDuration ? formatMMSS(totalDuration) : "End");
   const [aspectRatio, setAspectRatio] = useState<AspectRatio>(initialAspectRatio);
@@ -188,39 +189,53 @@ export function ClipSetupModal({
               </span>
             </div>
 
-            {/* Dual-thumb slider */}
-            <div className="relative h-6 flex items-center">
-              <div className="h-1.5 w-full rounded-full bg-[#1F2430]" />
-              <div
-                className="absolute h-1.5 rounded-full bg-[#38BDF8]"
-                style={{ left: `${startPct}%`, width: `${Math.max(0, endPct - startPct)}%` }}
-              />
-              <input
-                type="range"
-                min={0}
-                max={totalDuration}
-                value={startSec}
-                onChange={(e) => updateStart(Number(e.target.value))}
-                className="pointer-events-none absolute inset-0 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#38BDF8] [&::-webkit-slider-thumb]:ring-2 [&::-webkit-slider-thumb]:ring-[#090A0D]"
-              />
-              <input
-                type="range"
-                min={0}
-                max={totalDuration}
-                value={endSec}
-                onChange={(e) => updateEnd(Number(e.target.value))}
-                className="pointer-events-none absolute inset-0 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#7DD3FC] [&::-webkit-slider-thumb]:ring-2 [&::-webkit-slider-thumb]:ring-[#090A0D]"
-              />
-            </div>
+            {/* Dual-thumb slider (only interactive when total duration is known) */}
+            {hasKnownDuration && (
+              <div className="relative h-6 flex items-center">
+                <div className="h-1.5 w-full rounded-full bg-[#1F2430]" />
+                <div
+                  className="absolute h-1.5 rounded-full bg-[#38BDF8]"
+                  style={{ left: `${startPct}%`, width: `${Math.max(0, endPct - startPct)}%` }}
+                />
+                <input
+                  type="range"
+                  min={0}
+                  max={totalDuration}
+                  value={startSec}
+                  onChange={(e) => {
+                    const v = Number(e.target.value);
+                    updateStart(v);
+                    setStartInput(formatMMSS(Math.round(Math.max(0, Math.min(v, endSec - 1)))));
+                  }}
+                  className="pointer-events-none absolute inset-0 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#38BDF8] [&::-webkit-slider-thumb]:ring-2 [&::-webkit-slider-thumb]:ring-[#090A0D]"
+                />
+                <input
+                  type="range"
+                  min={0}
+                  max={totalDuration}
+                  value={endSec}
+                  onChange={(e) => updateEnd(Number(e.target.value))}
+                  className="pointer-events-none absolute inset-0 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#7DD3FC] [&::-webkit-slider-thumb]:ring-2 [&::-webkit-slider-thumb]:ring-[#090A0D]"
+                />
+              </div>
+            )}
 
-            {/* Editable MM:SS inputs */}
+            {/* Editable MM:SS inputs (always editable even when duration is unknown) */}
             <div className="flex items-center justify-between gap-4 text-xs">
               <label className="flex items-center gap-2 text-[#94A3B8]">
                 Start
                 <input
                   type="text"
-                  value={formatMMSS(startSec)}
-                  onChange={(e) => updateStart(parseMMSS(e.target.value, startSec))}
+                  value={startInput}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setStartInput(val);
+                    const parsed = parseMMSS(val, startSec);
+                    if (!Number.isNaN(parsed) && parsed >= 0) {
+                      setStartSec(Math.round(parsed));
+                    }
+                  }}
+                  placeholder="00:00"
                   className="w-20 rounded-lg border border-[#1F2430] bg-[#111318] px-2.5 py-1 text-center font-mono text-[#F8FAFC] outline-none focus:border-[#38BDF8]"
                 />
               </label>
