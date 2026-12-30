@@ -57,10 +57,12 @@ export function ClipSetupModal({
   onCancel,
   onConfirmExtract,
 }: ClipSetupModalProps) {
-  const totalDuration = Math.max(10, Math.round(source.duration_sec || 7200));
+  const hasKnownDuration = Boolean(source.duration_sec && source.duration_sec > 0);
+  const totalDuration = hasKnownDuration ? Math.max(10, Math.round(source.duration_sec)) : 0;
 
   const [startSec, setStartSec] = useState(0);
-  const [endSec, setEndSec] = useState(totalDuration);
+  const [endSec, setEndSec] = useState(hasKnownDuration ? totalDuration : 0);
+  const [endInput, setEndInput] = useState(hasKnownDuration ? formatMMSS(totalDuration) : "End");
   const [aspectRatio, setAspectRatio] = useState<AspectRatio>(initialAspectRatio);
   const [focusMode, setFocusMode] = useState<FocusMode>(initialFocusMode);
   const [targetDuration, setTargetDuration] = useState<10 | 15 | 30 | 60>(30);
@@ -95,13 +97,16 @@ export function ClipSetupModal({
   }
 
   function updateEnd(next: number) {
-    const clamped = Math.max(startSec + 1, Math.min(next, totalDuration));
-    setEndSec(Math.round(clamped));
+    const maxCap = hasKnownDuration ? totalDuration : Math.max(startSec + 1, next);
+    const clamped = Math.max(startSec + 1, Math.min(next, maxCap));
+    const rounded = Math.round(clamped);
+    setEndSec(rounded);
+    setEndInput(formatMMSS(rounded));
   }
 
-  const startPct = (startSec / totalDuration) * 100;
-  const endPct = (endSec / totalDuration) * 100;
-  const windowSec = Math.max(0, endSec - startSec);
+  const startPct = hasKnownDuration ? (startSec / totalDuration) * 100 : 0;
+  const endPct = hasKnownDuration ? (endSec / totalDuration) * 100 : 100;
+  const windowSec = hasKnownDuration ? Math.max(0, endSec - startSec) : Math.max(0, endSec - startSec);
 
   async function handleConfirm() {
     const parsed = parseInt(numClipsInput, 10);
@@ -132,7 +137,7 @@ export function ClipSetupModal({
             <h2 className="truncate text-sm font-semibold text-[#F8FAFC]">{source.title}</h2>
             <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[#94A3B8]">
               <span className="inline-flex items-center gap-1 rounded-full bg-[#1F2430] px-2 py-0.5 text-[#38BDF8]">
-                <Clock className="h-3 w-3" /> {formatMMSS(totalDuration)}
+                <Clock className="h-3 w-3" /> {hasKnownDuration ? formatMMSS(totalDuration) : "Full Video"}
               </span>
               <span>Configure extraction before starting</span>
             </div>
@@ -179,7 +184,7 @@ export function ClipSetupModal({
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-semibold text-[#F8FAFC]">Source Time Range</span>
               <span className="rounded-full bg-[#38BDF8]/15 px-2.5 py-0.5 text-[11px] font-medium text-[#38BDF8]">
-                Window: {formatMMSS(windowSec)}
+                Window: {hasKnownDuration || endSec > 0 ? formatMMSS(windowSec) : "Full Video"}
               </span>
             </div>
 
@@ -223,8 +228,17 @@ export function ClipSetupModal({
                 End
                 <input
                   type="text"
-                  value={formatMMSS(endSec)}
-                  onChange={(e) => updateEnd(parseMMSS(e.target.value, endSec))}
+                  value={endInput}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setEndInput(val);
+                    if (val.trim().toLowerCase() === "end" || !val.trim()) {
+                      setEndSec(hasKnownDuration ? totalDuration : 0);
+                    } else {
+                      const parsed = parseMMSS(val, endSec);
+                      if (parsed > startSec) setEndSec(parsed);
+                    }
+                  }}
                   className="w-20 rounded-lg border border-[#1F2430] bg-[#111318] px-2.5 py-1 text-center font-mono text-[#F8FAFC] outline-none focus:border-[#38BDF8]"
                 />
               </label>
