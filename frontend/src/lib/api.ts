@@ -117,7 +117,10 @@ export async function uploadVideoChunked(
     method: "POST",
     body: completeForm,
   });
-  if (!doneRes.ok) throw new Error("Failed to finalize upload");
+  if (!doneRes.ok) {
+    const err = await doneRes.json().catch(() => ({ detail: "Failed to finalize upload" }));
+    throw new Error(err.detail || "Failed to finalize upload");
+  }
   onProgress(100);
   return doneRes.json();
 }
